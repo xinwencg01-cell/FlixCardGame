@@ -58,9 +58,14 @@
     board: $('#board'),
     boardHint: $('#boardHint'),
     micBtn: $('#micBtn'),
+    keyboardBtn: $('#keyboardBtn'),
     voiceCaption: $('#voiceCaption'),
     voiceCaptionText: $('#voiceCaptionText'),
     pauseBtn: $('#pauseBtn'),
+    voiceInputSheet: $('#voiceInputSheet'),
+    voiceCommandInput: $('#voiceCommandInput'),
+    voiceCommandSend: $('#voiceCommandSend'),
+    helpKeyboardBtn: $('#helpKeyboardBtn'),
     resultDifficulty: $('#resultDifficulty'),
     resultTitle: $('#result-title'),
     resultStars: $('#resultStars'),
@@ -104,6 +109,8 @@
     sound: true,
     voiceSupported: false,
     listening: false,
+    voiceStopRequested: false,
+    voiceFailed: false,
     openSheet: null,
     preview: false,
     recognition: null,
@@ -256,8 +263,10 @@
 
     recognition.onstart = () => {
       state.listening = true;
+      state.voiceFailed = false;
       dom.micBtn.classList.add('is-listening');
       dom.micBtn.setAttribute('aria-pressed', 'true');
+      dom.voiceCaption.classList.remove('is-fallback');
       dom.voiceCaption.classList.add('is-listening');
       setVoiceCaption('正在听…说「翻牌」或「第一行第二张」', true);
     };
@@ -272,6 +281,8 @@
       }
       if (interim) setVoiceCaption(`听到：${interim}`, true);
       if (finalText.trim()) {
+        state.voiceFailed = false;
+        dom.voiceCaption.classList.remove('is-fallback');
         handleVoiceCommand(finalText.trim());
       }
     };
@@ -283,15 +294,26 @@
       dom.voiceCaption.classList.remove('is-listening');
 
       const code = event.error;
-      if (code === 'aborted') return;
+      if (code === 'aborted') {
+        if (state.voiceStopRequested) return;
+        state.voiceFailed = true;
+        setVoiceCaption('语音被系统中断 · 点键盘图标继续', false);
+        dom.voiceCaption.classList.add('is-fallback');
+        showToast('手机语音服务不可用，可点键盘图标用系统语音输入');
+        return;
+      }
       if (code === 'not-allowed' || code === 'service-not-allowed') {
-        setVoiceCaption('麦克风未授权，可在浏览器设置中开启', false);
+        state.voiceFailed = true;
+        setVoiceCaption('麦克风未授权 · 可点键盘图标继续', false);
+        dom.voiceCaption.classList.add('is-fallback');
         showToast('需要允许麦克风权限；触屏依然可以继续玩');
       } else if (code === 'no-speech') {
         setVoiceCaption('没听到声音，靠近一点再说一次', false);
       } else if (code === 'network') {
-        setVoiceCaption('语音服务连接失败，请检查网络', false);
-        showToast('语音识别需要网络；可先用触屏继续');
+        state.voiceFailed = true;
+        setVoiceCaption('语音服务连接失败 · 可点键盘图标继续', false);
+        dom.voiceCaption.classList.add('is-fallback');
+        showToast('语音识别需要网络；可点键盘图标或触屏继续');
       } else {
         setVoiceCaption('语音没听清，再试一次', false);
       }
@@ -360,6 +382,8 @@
       stopVoice();
       return;
     }
+    state.voiceStopRequested = false;
+    state.voiceFailed = false;
     try {
       state.recognition.start();
     } catch (error) {
@@ -369,16 +393,21 @@
 
   function stopVoice() {
     if (!state.recognition) return;
+    state.voiceStopRequested = true;
     try {
       state.recognition.stop();
     } catch (error) {
       /* ignore */
     }
+    setTimeout(() => {
+      state.voiceStopRequested = false;
+    }, 600);
   }
 
   function setVoiceCaption(text, listening = false) {
     dom.voiceCaptionText.textContent = text;
     dom.voiceCaption.classList.toggle('is-listening', listening);
+    dom.voiceCaption.classList.toggle('is-fallback', !listening && /键盘|中断/.test(text));
     clearTimeout(captionTimer);
   }
 
@@ -391,9 +420,37 @@
   }
 
   function defaultVoiceHint() {
+    if (state.voiceFailed) return '语音被系统中断 · 点键盘图标继续';
     return state.voiceSupported && isSecureForMic()
       ? '点麦克风，说「翻牌」'
       : '轻触卡片也能完成配对';
+  }
+
+  function openVoiceInput() {
+    if (state.screen === 'home') {
+      startGame(state.difficulty);
+    } else if (state.screen !== 'game') {
+      showToast('进入游戏后就能输入语音指令');
+      return;
+    }
+    if (state.listening) stopVoice();
+    openSheet('voiceInput');
+    setTimeout(() => {
+      if (dom.voiceCommandInput) dom.voiceCommandInput.focus();
+    }, 380);
+  }
+
+  function submitVoiceCommand() {
+    const text = dom.voiceCommandInput.value.trim();
+    if (!text) {
+      showToast('先输入或说一条指令，例如「翻牌」');
+      dom.voiceCommandInput.focus();
+      return;
+    }
+    closeSheets(true);
+    state.voiceFailed = false;
+    setVoiceCaption(`指令：${text}`, false);
+    handleVoiceCommand(text);
   }
 
   /* ---------- 语音指令解析 ---------- */
@@ -1088,6 +1145,15 @@
     });
 
     dom.micBtn.addEventListener('click', startVoice);
+    dom.keyboardBtn.addEventListener('click', openVoiceInput);
+    dom.helpKeyboardBtn.addEventListener('click', openVoiceInput);
+    dom.voiceCommandSend.addEventListener('click', submitVoiceCommand);
+    dom.voiceCommandInput.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        submitVoiceCommand();
+      }
+    });
 
     dom.againBtn.addEventListener('click', () => {
       startGame(state.difficulty);

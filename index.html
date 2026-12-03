@@ -147,6 +147,9 @@
           <span class="voice-caption-label">语音助手</span>
           <span class="voice-caption-text" id="voiceCaptionText">点麦克风，说「翻牌」</span>
         </div>
+        <button class="icon-btn keyboard-btn" id="keyboardBtn" type="button" aria-label="用键盘语音输入指令">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6.5 10h.01M9.5 10h.01M12.5 10h.01M15.5 10h.01M18 10h.01M6.5 13h.01M9.5 13h.01M12.5 13h.01M15.5 13h.01M18 13h.01M7 16h10"/></svg>
+        </button>
         <button class="icon-btn pause-btn" id="pauseBtn" type="button" aria-label="暂停游戏">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>
         </button>
@@ -243,6 +246,7 @@
 
     <p class="support-note" id="supportNote">语音识别使用浏览器原生能力；若当前浏览器不支持，触屏玩法不受影响。</p>
     <p class="support-note"><a class="inline-link" href="语音自检.html">打不开语音？先做一次语音自检 →</a></p>
+    <button class="text-btn keyboard-help-btn" id="helpKeyboardBtn" type="button">系统语音不可用？用键盘语音输入 →</button>
     <button class="primary-btn sheet-main-btn" type="button" data-close="help">知道了，开始玩</button>
   </section>
 
@@ -267,6 +271,20 @@
       <button class="primary-btn" id="confirmRestartBtn" type="button"><span>重新洗牌</span><span class="btn-arrow" aria-hidden="true">↻</span></button>
       <button class="ghost-btn" type="button" data-close="restart">继续这一局</button>
     </div>
+  </section>
+
+  <!-- ============ 键盘语音输入 ============ -->
+  <section class="sheet sheet-compact" id="voiceInputSheet" role="dialog" aria-modal="true" aria-labelledby="voiceInputTitle" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="pause-icon keyboard-icon" aria-hidden="true">⌨</div>
+    <h2 id="voiceInputTitle">用键盘语音说</h2>
+    <p>点下面的输入框，再点手机键盘上的麦克风，说「翻牌」或「第一行第二张」。识别结果会出现在输入框里，点「执行指令」。</p>
+    <input class="command-input" id="voiceCommandInput" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="例如：翻开第二行第一张">
+    <div class="pause-actions">
+      <button class="primary-btn" id="voiceCommandSend" type="button"><span>执行指令</span><span class="btn-arrow" aria-hidden="true">→</span></button>
+      <button class="ghost-btn" type="button" data-close="voiceInput">取消</button>
+    </div>
+    <p class="support-note">这是系统键盘的语音输入，不依赖网页语音服务；键盘没有麦克风时也可以直接打字。</p>
   </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

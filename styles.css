@@ -1075,6 +1075,25 @@ svg {
   background: rgba(255, 244, 236, 0.9);
 }
 
+.voice-caption.is-fallback {
+  border-color: rgba(255, 123, 97, 0.4);
+  background: #fff4ee;
+}
+
+.keyboard-btn {
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  background: var(--mint);
+  border-color: rgba(46, 138, 104, 0.18);
+}
+
+.keyboard-btn svg {
+  width: 19px;
+  height: 19px;
+  stroke: var(--forest);
+}
+
 .voice-caption-label {
   color: var(--coral-deep);
   font-family: var(--mono);
@@ -1099,6 +1118,38 @@ svg {
 .pause-btn {
   flex: 0 0 auto;
   background: rgba(255, 250, 240, 0.72);
+}
+
+.keyboard-help-btn {
+  display: block;
+  margin: 0 0 12px;
+  text-align: left;
+}
+
+.command-input {
+  width: 100%;
+  min-height: 52px;
+  margin: 14px 0;
+  padding: 0 14px;
+  border: 1px solid rgba(23, 37, 31, 0.16);
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  outline: none;
+}
+
+.command-input:focus {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px rgba(46, 138, 104, 0.12);
+}
+
+.keyboard-icon {
+  background: var(--mint);
+  color: var(--forest);
+  font-size: 22px;
+  letter-spacing: 0;
 }
 
 /* ---------- 结算页 ---------- */
