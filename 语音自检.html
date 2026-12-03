@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f0e3">
+<title>语音自检 · 听见记忆</title>
+<style>
+  :root{--ink:#17251f;--soft:#4c5a52;--faint:#7b877f;--cream:#f7f0e3;--paper:#fffaf0;--forest:#1f3d32;--coral:#ff7b61;--mint:#eaf4ed;--line:rgba(23,37,31,.12);--font:"Microsoft YaHei UI","PingFang SC",sans-serif;--mono:"Cascadia Mono",Consolas,monospace}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;color:var(--ink);font-family:var(--font);background:radial-gradient(circle at 8% -8%,#ffe1c4,transparent 34%),radial-gradient(circle at 100% 6%,#d8ecdf,transparent 30%),var(--cream)}
+  .wrap{width:min(100%,480px);margin:0 auto;padding:18px 20px calc(30px + env(safe-area-inset-bottom))}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:26px}
+  a.back{display:grid;place-items:center;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:rgba(255,250,240,.7);color:var(--ink);text-decoration:none;font-size:20px}
+  .brand{font-family:var(--mono);font-size:9px;letter-spacing:.14em;color:var(--faint)}
+  .kicker{font-family:var(--mono);font-size:9px;letter-spacing:.16em;color:var(--coral);margin:0 0 8px}
+  h1{margin:0 0 8px;font-size:34px;letter-spacing:-.06em}
+  .lead{margin:0 0 20px;color:var(--soft);font-size:12px;line-height:1.8}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .status{padding:13px;border:1px solid var(--line);border-radius:16px;background:rgba(255,250,240,.72)}
+  .status span{display:block;color:var(--faint);font-size:9px;margin-bottom:5px}
+  .status strong{font-size:12px}
+  .ok{color:#2e8a68}.bad{color:var(--coral)}
+  .card{padding:17px;border:1px solid var(--line);border-radius:20px;background:rgba(255,250,240,.8);box-shadow:0 24px 55px -40px rgba(23,37,31,.5);margin-bottom:12px}
+  h2{margin:0 0 6px;font-size:16px}
+  .card p{margin:0 0 12px;color:var(--soft);font-size:10.5px;line-height:1.7}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  button{min-height:44px;border:0;border-radius:12px;background:var(--forest);color:var(--paper);font:inherit;font-size:11px;font-weight:800;cursor:pointer}
+  button.alt{background:transparent;color:var(--forest);border:1px solid var(--line)}
+  button:active{transform:scale(.98)}
+  .log{min-height:110px;max-height:230px;overflow:auto;padding:12px;border-radius:14px;background:#1f3d32;color:#e9f2ea;font-family:var(--mono);font-size:9.5px;line-height:1.7;white-space:pre-wrap}
+  .tips{margin-top:14px;padding:14px;border-radius:16px;background:var(--mint);font-size:10px;line-height:1.8;color:var(--soft)}
+  .tips b{color:var(--forest)}
+  .foot{margin-top:18px;text-align:center;color:var(--faint);font-size:9px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="index.html" aria-label="返回游戏">←</a>
+    <div class="brand">TINGJIAN JIYI / VOICE CHECK</div>
+  </div>
+  <p class="kicker">DIAGNOSTIC / 语音自检</p>
+  <h1>先确认声音<br>能不能被听见</h1>
+  <p class="lead">这个页面不会上传任何内容。它会检查浏览器是否支持语音识别、是否处于安全环境，并让你测试麦克风与语音合成。若这里失败，游戏仍可纯触屏完成。</p>
+
+  <div class="grid">
+    <div class="status"><span>安全环境 / HTTPS</span><strong id="s-secure">检查中…</strong></div>
+    <div class="status"><span>语音识别 API</span><strong id="s-rec">检查中…</strong></div>
+    <div class="status"><span>麦克风权限接口</span><strong id="s-mic">检查中…</strong></div>
+    <div class="status"><span>语音合成 API</span><strong id="s-tts">检查中…</strong></div>
+  </div>
+
+  <div class="card">
+    <h2>01 · 请求麦克风</h2>
+    <p>首次会弹系统权限框；允许后浏览器才能接收声音。若没有弹窗，请到系统设置里给浏览器麦克风权限。</p>
+    <div class="btns"><button id="micBtn">请求麦克风权限</button><button class="alt" id="ttsBtn">测试语音合成</button></div>
+  </div>
+
+  <div class="card">
+    <h2>02 · 测试语音识别</h2>
+    <p>点击后说一句「翻牌」或「第一行第二张」。识别结果会显示在下方日志里；这一步需要 HTTPS / localhost。</p>
+    <div class="btns"><button id="recBtn">开始听</button><button class="alt" id="stopBtn">停止</button></div>
+  </div>
+
+  <div class="card">
+    <h2>日志</h2>
+    <div class="log" id="log">准备就绪。&#10;建议使用安卓 Chrome / Edge，并通过 HTTPS 打开。</div>
+  </div>
+
+  <div class="tips">
+    <b>OPPO Reno12 建议：</b>用 Chrome 或系统浏览器打开，不要用微信内置浏览器直接开语音；首次点麦克风选择允许。若浏览器没有 SpeechRecognition，或系统语音服务被限制，请用触屏完成游戏，并在答辩时说明这是“零 Key”方案的代价。
+  </div>
+  <div class="foot">听见记忆 · 交互式设计实训 · 2026.12</div>
+</div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const logBox = $('#log');
+  let recognition = null;
+
+  function log(text) {
+    const t = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    logBox.textContent += `\n[${t}] ${text}`;
+    logBox.scrollTop = logBox.scrollHeight;
+  }
+
+  function mark(id, ok, yes, no) {
+    const el = $(id);
+    el.textContent = ok ? yes : no;
+    el.className = ok ? 'ok' : 'bad';
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const secure = window.isSecureContext;
+  const hasMic = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const hasTTS = 'speechSynthesis' in window;
+  mark('#s-secure', secure, '安全 / 可用', '非安全环境（需 HTTPS）');
+  mark('#s-rec', !!SR, '支持', '不支持');
+  mark('#s-mic', hasMic, '支持', '不支持');
+  mark('#s-tts', hasTTS, '支持', '不支持');
+  log(`页面：${location.href}`);
+  log(`协议：${location.protocol} ｜ 安全上下文：${secure}`);
+  log(`SpeechRecognition：${SR ? '有' : '无'} ｜ getUserMedia：${hasMic ? '有' : '无'}`);
+
+  if (SR) {
+    recognition = new SR();
+    recognition.lang = 'zh-CN';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.onstart = () => log('识别已启动，请说话…');
+    recognition.onresult = (event) => {
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const text = event.results[i][0].transcript;
+        log(`${event.results[i].isFinal ? '最终' : '临时'}：${text}`);
+      }
+    };
+    recognition.onerror = (event) => log(`识别错误：${event.error}`);
+    recognition.onend = () => log('识别结束。');
+  }
+
+  $('#micBtn').addEventListener('click', async () => {
+    if (!hasMic) { log('当前浏览器没有 getUserMedia。'); return; }
+    try {
+      log('请求麦克风权限…');
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const track = stream.getAudioTracks()[0];
+      log(`麦克风可用：${track.label || '默认设备'}；轨道已停止。`);
+      track.stop();
+    } catch (error) {
+      log(`麦克风失败：${error.name} / ${error.message}`);
+    }
+  });
+
+  $('#ttsBtn').addEventListener('click', () => {
+    if (!hasTTS) { log('当前浏览器不支持语音合成。'); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance('听见记忆，语音测试成功。');
+    u.lang = 'zh-CN';
+    u.onend = () => log('语音合成播放完成。');
+    u.onerror = (e) => log(`语音合成错误：${e.error || 'unknown'}`);
+    window.speechSynthesis.speak(u);
+    log('已发送语音合成测试。');
+  });
+
+  $('#recBtn').addEventListener('click', () => {
+    if (!recognition) { log('当前浏览器不支持 SpeechRecognition，请用触屏。'); return; }
+    if (!secure) { log('当前不是安全上下文，浏览器会拦截麦克风。请用 HTTPS/localhost。'); return; }
+    try {
+      recognition.start();
+    } catch (error) {
+      log(`启动失败：${error.name} / ${error.message}`);
+    }
+  });
+
+  $('#stopBtn').addEventListener('click', () => {
+    if (!recognition) return;
+    try { recognition.stop(); } catch (error) { log('停止失败：' + error.message); }
+  });
+})();
+</script>
+</body>
+</html>

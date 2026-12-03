@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f0e3">
+  <meta name="description" content="听见记忆：一款支持触屏与语音指令的翻牌配对小游戏。">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="听见记忆">
+  <title>听见记忆 · 翻牌配对</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div>
+  <div class="ambient ambient-two" aria-hidden="true"></div>
+
+  <div class="app" id="app">
+    <!-- ============ 首页 ============ -->
+    <section class="screen screen-home is-active" id="screen-home" aria-labelledby="home-title">
+      <header class="home-top">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">记</span>
+          <span class="brand-text">交互式设计实训<small>FINAL PROJECT · 06</small></span>
+        </div>
+        <button class="icon-btn sound-btn" id="homeSoundBtn" type="button" aria-label="关闭声音和震动" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.5V6L7.2 9.5H4Z"/><path d="M15.2 8.8a4.7 4.7 0 0 1 0 6.4M17.8 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>
+        </button>
+      </header>
+
+      <main class="home-main">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="kicker"><span class="kicker-line"></span>MEMORY, WITH A VOICE</p>
+            <h1 id="home-title">听见<span class="title-dot">·</span><br><em>记忆</em></h1>
+            <p class="hero-desc">翻牌配对，让声音<br>替你记住每一张牌。</p>
+          </div>
+
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-halo"></div>
+            <div class="art-orbit"></div>
+            <div class="art-card art-card-1"><span class="art-suit">♥</span><span class="art-emoji">🍓</span><span class="art-name">草莓</span></div>
+            <div class="art-card art-card-2"><span class="art-suit">♣</span><span class="art-emoji">🍋</span><span class="art-name">柠檬</span></div>
+            <div class="art-card art-card-3"><span class="art-suit">♦</span><span class="art-emoji">🍇</span><span class="art-name">葡萄</span></div>
+            <div class="voice-pill" id="voicePill"><span class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="voicePillText">语音就绪</span></div>
+          </div>
+        </div>
+
+        <section class="panel setup-panel" aria-label="开始游戏">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">STEP 01</p>
+              <h2>选择难度</h2>
+            </div>
+            <span class="best-inline" id="homeBest">暂无纪录</span>
+          </div>
+
+          <div class="difficulty-grid" role="radiogroup" aria-label="选择难度">
+            <button class="difficulty is-active" type="button" data-difficulty="8" role="radio" aria-checked="true">
+              <span class="diff-icon" aria-hidden="true">◧</span>
+              <strong>轻松</strong>
+              <small>4 对 · 8 张</small>
+            </button>
+            <button class="difficulty" type="button" data-difficulty="16" role="radio" aria-checked="false">
+              <span class="diff-icon" aria-hidden="true">▦</span>
+              <strong>标准</strong>
+              <small>8 对 · 16 张</small>
+            </button>
+            <button class="difficulty" type="button" data-difficulty="24" role="radio" aria-checked="false">
+              <span class="diff-icon" aria-hidden="true">▩</span>
+              <strong>挑战</strong>
+              <small>12 对 · 24 张</small>
+            </button>
+          </div>
+
+          <button class="primary-btn" id="startBtn" type="button">
+            <span>开始翻牌</span>
+            <span class="btn-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <div class="quick-row">
+            <button class="text-btn" type="button" data-open="help">怎么玩</button>
+            <span class="quick-dot" aria-hidden="true"></span>
+            <button class="text-btn" id="voiceTestBtn" type="button">试试语音</button>
+          </div>
+        </section>
+
+        <div class="feature-strip" aria-label="交互特性">
+          <span><b>01</b> 触屏翻牌</span>
+          <span><b>02</b> 语音指令</span>
+          <span><b>03</b> 实时报牌</span>
+        </div>
+        <p class="home-footnote">无需下载 · 手机浏览器打开即玩 · 数据只保存在本机</p>
+      </main>
+    </section>
+
+    <!-- ============ 游戏页 ============ -->
+    <section class="screen screen-game" id="screen-game" aria-labelledby="game-title">
+      <header class="game-top">
+        <button class="icon-btn" id="backBtn" type="button" aria-label="返回首页">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>
+        </button>
+        <div class="game-heading">
+          <p id="gameKicker">轻松模式</p>
+          <h2 id="game-title">找出所有成对水果</h2>
+        </div>
+        <button class="icon-btn sound-btn" id="gameSoundBtn" type="button" aria-label="关闭声音和震动" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.2l4.3 3.5V6L7.2 9.5H4Z"/><path d="M15.2 8.8a4.7 4.7 0 0 1 0 6.4M17.8 6.2a8.2 8.2 0 0 1 0 11.6"/></svg>
+        </button>
+      </header>
+
+      <div class="game-body">
+        <div class="stat-bar" aria-label="游戏数据">
+          <div class="stat">
+            <span class="stat-label">时间</span>
+            <strong id="timeValue">00:00</strong>
+          </div>
+          <span class="stat-divider" aria-hidden="true"></span>
+          <div class="stat">
+            <span class="stat-label">步数</span>
+            <strong id="movesValue">0</strong>
+          </div>
+          <span class="stat-divider" aria-hidden="true"></span>
+          <div class="stat">
+            <span class="stat-label">配对</span>
+            <strong><span id="pairsValue">0</span><i> / <span id="pairsTotal">4</span></i></strong>
+          </div>
+        </div>
+
+        <div class="progress-wrap" aria-hidden="true">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <div class="board" id="board" aria-label="卡牌区域"></div>
+        <p class="board-hint" id="boardHint">点击任意卡片开始计时</p>
+      </div>
+
+      <div class="voice-dock">
+        <button class="mic-btn" id="micBtn" type="button" aria-label="开始语音指令" aria-pressed="false">
+          <svg class="mic-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.8 11.5a6.2 6.2 0 0 0 12.4 0M12 17.7v3M9.3 20.7h5.4"/></svg>
+          <span class="mic-ring" aria-hidden="true"></span>
+        </button>
+        <div class="voice-caption" id="voiceCaption" aria-live="polite">
+          <span class="voice-caption-label">语音助手</span>
+          <span class="voice-caption-text" id="voiceCaptionText">点麦克风，说「翻牌」</span>
+        </div>
+        <button class="icon-btn pause-btn" id="pauseBtn" type="button" aria-label="暂停游戏">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6v12M15.5 6v12"/></svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- ============ 结算页 ============ -->
+    <section class="screen screen-result" id="screen-result" aria-labelledby="result-title">
+      <div class="confetti" id="confetti" aria-hidden="true"></div>
+      <div class="result-inner">
+        <div class="result-top">
+          <span>ROUND COMPLETE</span>
+          <span id="resultDifficulty">轻松 · 4 对</span>
+        </div>
+
+        <div class="result-emblem" aria-hidden="true">
+          <span class="emblem-card emblem-left">🍓</span>
+          <span class="emblem-badge">✓</span>
+          <span class="emblem-card emblem-right">🍓</span>
+        </div>
+
+        <h2 id="result-title">全都配对啦！</h2>
+        <div class="result-stars" id="resultStars" aria-label="星级评价">
+          <span>★</span><span>★</span><span>★</span>
+        </div>
+        <p class="result-sub" id="resultSub">你的记忆和耳朵配合得很好。</p>
+
+        <div class="result-card">
+          <div class="result-stat">
+            <span>用时</span>
+            <strong id="resultTime">01:08</strong>
+          </div>
+          <div class="result-stat">
+            <span>步数</span>
+            <strong id="resultMoves">11</strong>
+          </div>
+          <div class="result-stat">
+            <span>准确率</span>
+            <strong id="resultAccuracy">82<small>%</small></strong>
+          </div>
+        </div>
+
+        <div class="best-banner" id="bestBanner">
+          <span class="best-spark" aria-hidden="true">✦</span>
+          <span id="bestBannerText">新的最佳纪录！</span>
+        </div>
+
+        <div class="result-actions">
+          <button class="primary-btn" id="againBtn" type="button">
+            <span>再来一局</span><span class="btn-arrow" aria-hidden="true">↻</span>
+          </button>
+          <button class="ghost-btn" id="changeBtn" type="button">换个难度</button>
+        </div>
+        <p class="result-tip">试试下一局用语音翻牌，会更快。</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ 帮助面板 ============ -->
+  <div class="scrim" id="scrim" hidden></div>
+  <section class="sheet" id="helpSheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <div>
+        <p class="panel-kicker">HOW TO PLAY</p>
+        <h2 id="helpTitle">三步，记住它们</h2>
+      </div>
+      <button class="icon-btn sheet-close" type="button" data-close="help" aria-label="关闭玩法说明">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <ol class="howto-list">
+      <li>
+        <span class="howto-num">01</span>
+        <div><strong>轻触两张牌</strong><p>牌面相同即配对成功。记住牌的位置，步数越少，星级越高。</p></div>
+      </li>
+      <li>
+        <span class="howto-num">02</span>
+        <div><strong>听它报出名字</strong><p>每次翻牌都会用语音报出水果名。配对成功还有金光和震动。</p></div>
+      </li>
+      <li>
+        <span class="howto-num">03</span>
+        <div><strong>也可以直接说</strong><p>点麦克风，说「翻牌」「翻开第二行第一张」「暂停」或「重开」。</p></div>
+      </li>
+    </ol>
+
+    <div class="voice-cheatsheet">
+      <span>语音口令</span>
+      <div class="command-chips">
+        <code>翻牌</code><code>第一行第二张</code><code>暂停</code><code>继续</code><code>重开</code>
+      </div>
+    </div>
+
+    <p class="support-note" id="supportNote">语音识别使用浏览器原生能力；若当前浏览器不支持，触屏玩法不受影响。</p>
+    <p class="support-note"><a class="inline-link" href="语音自检.html">打不开语音？先做一次语音自检 →</a></p>
+    <button class="primary-btn sheet-main-btn" type="button" data-close="help">知道了，开始玩</button>
+  </section>
+
+  <!-- ============ 暂停面板 ============ -->
+  <section class="sheet sheet-compact" id="pauseSheet" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="pause-icon" aria-hidden="true">❚❚</div>
+    <h2 id="pauseTitle">先歇一会儿</h2>
+    <p>计时已暂停。记住的牌，不会跑掉。</p>
+    <div class="pause-actions">
+      <button class="primary-btn" id="resumeBtn" type="button"><span>继续游戏</span><span class="btn-arrow" aria-hidden="true">→</span></button>
+      <button class="ghost-btn" id="pauseHomeBtn" type="button">退出本局</button>
+    </div>
+  </section>
+
+  <!-- ============ 重开确认 ============ -->
+  <section class="sheet sheet-compact" id="restartSheet" role="dialog" aria-modal="true" aria-labelledby="restartTitle" aria-hidden="true">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <h2 id="restartTitle">重新开始这一局？</h2>
+    <p>当前步数和计时会清零，牌面也会重新洗牌。</p>
+    <div class="pause-actions">
+      <button class="primary-btn" id="confirmRestartBtn" type="button"><span>重新洗牌</span><span class="btn-arrow" aria-hidden="true">↻</span></button>
+      <button class="ghost-btn" type="button" data-close="restart">继续这一局</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">这个游戏需要启用 JavaScript 才能运行，请在浏览器设置中开启后刷新页面。</div>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>
